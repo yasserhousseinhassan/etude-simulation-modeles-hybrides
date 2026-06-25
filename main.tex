@@ -1,0 +1,758 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{french}
+\usepackage{graphicx}
+\usepackage{caption} 
+\usepackage{systeme}
+\usepackage{envmath}
+\graphicspath{ {figures/} }
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage{amssymb}
+\usepackage[top=1.5cm, bottom=1.5cm, left=1.5cm, right=1.5cm]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{18pt}
+\newenvironment{matrice}[1][3]
+  {\left[\begin{array}{@{}*{#1}{c}@{}}
+  }
+  {\end{array}\right]}
+\usepackage{eso-pic}
+\usepackage{xcolor}
+
+\AddToShipoutPicture{%
+  \AtPageLowerLeft{%
+    \rotatebox{90}{\colorbox{orange!100}{%
+      \begin{minipage}{\paperheight}\sffamily 
+      \hspace*{\stretch{1}}\hspace*{\stretch{1}}
+      \end{minipage}%
+    }}%
+  }%
+}
+
+\begin{document}
+
+\begin{figure}[htbp]
+ \hbox{
+     \includegraphics[width=200px]{ULHN.png}
+     \hspace*{5.5cm}
+     \includegraphics[width=150px]{UST.png}
+  }
+\end{figure}
+\begin{center}
+\Huge{\textbf{Mémoire de Master 1}} \\  \\\vspace{0.3cm}
+\large{\emph{\textbf{Spécialité:} Mathématique et Application}}\\ \vspace{0.8cm}
+\noindent\rule{\textwidth}{1mm}
+\Huge{\textbf{Etude et simulation de modèles hybrides}} \\ 
+\noindent\rule{\textwidth}{1mm}\vspace{0.8cm}
+\begin{tabular}{ p{10cm}  p{10cm} }
+{\textbf{Encadré par}  & \textbf{Réalisé par} \\
+\begin{itemize}
+	\item Nathalie Verdiere 
+    \item Valentina Lanza
+\end{itemize}
+&
+\begin{itemize}
+	\item \small Yasser Houssein HASSAN
+\end{itemize}
+\\
+\end{tabular}
+\\
+
+\end{center}
+\vspace{4.8cm}
+\begin{center}
+\textbf{2022/2023}
+\end{center}
+\thispagestyle{empty}
+\newpage
+\part*{Remerciements}
+\thispagestyle{empty}
+Avant tout, nous remercions \textbf{DIEU} le tout puissant de nous avoir donné la volonté d’accomplir et d’achever ce mémoire.
+Nous tenons a remercier sincèrement Mme \textbf{Nathalie Verdiere} et \textbf{Valentina Lanza}, qui sont en tant que
+professeur encadrant, s’est toujours montré a l’écoute et très disponible tout au long de la réalisation de notre projet. ainsi nous les remercions pour l’aide et tout les temps qu’elles ont bien voulu nous consacrer et sans que le rapport n’auraient jamais vu le jour.
+Nos remerciements s’entendent également a Mr.\textbf{Cyrille Bertelle}, professeur d’université Le Havre Normandie, pour une bonne compréhension de son module notamment "modélisation  mathématiques du vivant". cette module est majoritairement dépendante pour notre projet et aussi une bonne compréhension de l'apprentissage de programmation python qui est vraiment important pour la simulation de notre mémoire.
+Nous tenons également à remercier  les membres de jury pour l’honneur qu’ils/elles nous ont fait en acceptant de juger notre travail.
+D’ailleurs, nous remercions chaleureusement tous les membres de nos familles surtout nos parents pour leur effort et leur fatigue.
+Nos profonds remerciements à toute personne ayant contribué de près ou de loin à la réalisation
+de ce travail.
+\newpage
+\thispagestyle{empty}
+\listoffigures
+\newpage
+\thispagestyle{empty}
+\tableofcontents
+\thispagestyle{empty}
+\newpage
+
+
+\pagenumbering{arabic}
+\part*{Introduction}
+\addcontentsline{toc}{chapter}{Introduction}
+Depuis le 19e siècle jusqu'à nos jours, le domaine mathématiques est devenu l'un de phénomène possédant plusieurs problèmes complexes. Un des problèmes très importante concernant Les relations complexes existant entre les descriptions individuelles et collectifs, se produisent au sein d'une population soumise à un problème d'évolution, ont été largement étudiées depuis plusieurs décennies surtout dans le domaine de la biologie et d'autres domaines (économies et sociologie).Cependant, on observe que les approches continue de modélisation mathématique (notamment celles
+utilisant des équations différentielles ordinaires) montrent des limites pour reproduire les interactions complexes existant entre les comportements individuels et dynamiques collectives. Toutefois cette approche peut expliquer de manque car les équations différentielles ordinaires fournissent un résultat générale pour décrire l'évolution de la dynamique des populations, il est impossible de suivre la trajectoire d'un seul individu selon les paramètres fixé de telles équations. Alors, l'observation de tels  phénomènes réels résulte
+la combinaison d'au moins deux échelles des populations: l'échelle macroscopique utilisée pour décrire des comportements collectifs, tandis que l'échelle microscopique se concentre sur l'étude des comportements individuelles.
+Par conséquent, le couplage des approches macroscopique et microscopique devient une amélioration ou une facilité pour résoudre ce problème complexes. De plus, les études ont montré qu'aucune de ces deux approches n'est meilleure que l'autre .chacune a des avantages et des inconvénients, ce qui sera étudié dans le première partie de notre projet. Il sera donc nécessaire, de coupler des équations différentielles ordinaires à un processus microscopique. C'est précisément le but de notre travail.finalement, nous étudions une classe de problèmes hybrides, construits pour modéliser les
+caractéristiques complexes des problèmes de dynamique des populations, dans lesquels les comportements individuels microscopiques et la dynamique collective macroscopique sont combinés. Nous considérons un modèle hybride général, obtenu en couplant un système d'équations différentielles ordinaires et un processus à base d'agents, et nous étudions l'évolution tout le long d'une chronologie .Dans cet projet , nous poursuivons trois objectifs principaux. Premièrement, nous allons mettre en évidence sur le détail concernant les deux approches pour prouver la raison de combiner ces deux approches. deuxièmement,pour pouvoir étudier un cadre
+suffisamment large et applicable à un grand nombre de problèmes complexes posés non seulement en épidémiologie, mais aussi en sciences sociales et humaines, avec une approche mathématique rigoureuse, qui supporte les simulations
+numériques et garantit l'existence et unicité des solutions. Pour cela, nous construisons une classe abstraite de modèles hybrides en
+couplant le long d'une chronologie commune un processus macroscopique (continue) déterminé par un système d'équations différentielles, avec un processus microscopique (discret), qui peut être dérivé d'un modèle à base d'agents. en mettant quelques hypothèses logiques pour montrer l'existence d'une solution unique et globale (Voir théorème 1) et aussi la solution est uniformément continue ( Voir théorème 2). et Finalement, nous allons etudier en particulier un probleme en epidemiologie notamment la rougeole, afin de prouver que la dynamique et la propagation
+multiples ne peuvent pas être expliquées qu'à une échelle macroscopique. 
+\newpage
+\section{Les modélisations continues et les modélisations à base d'agents }
+Plusieurs types d'approches de modélisation sont présents dans la littérature. Dans cette section, nous nous intéressons à la modélisation continue et la modélisation à base d'agents. Nous présentons les avantages et inconvénients de ces deux types d'approches.
+\subsection{Modélisations continues}
+La densité d'une population peut-\^etre vue comme une fonction continue de la variable temps et éventuellement de la variable espace. son évolution peut être décrite par un système EDO ( équation différentielle ordinaire) ou EDP ( équation aux dérivées partielle).\\
+Par exemple, considérons l'accroissement d'une population au cours du temps. soit $\Delta$t une petite variation du temps, $\Delta$N une pétite variation de l'effectif N(t)  de la population.\\
+Alors l'acroissement de cette population par rapport au temps est décrite par l'équation du type Malthus :\\
+$\Delta N(t)=kN(t) \Delta$t ,  avec k coefficient de proportionalité , soit $\frac{\Delta N(t)}{\Delta t}= k N(t)$ \\
+Finalement pour résoudre ce problème, il faut imposer une condition initiale $N_0$ telle que :\\
+\displaystyle
+\begin{System}
+    \frac{d}{dt}N(t)= k N(t)\\
+    N(0)=N_0 
+\end{System}\\
+(1) est appelé problème de cauchy.
+\subsubsection*{Les avantages}
+Cette approche a plusieurs avantages: \\
+\\
+\textbf{\Large -} La théorie mathematique est bien developpée  à  l'échelle macroscopique ;\\
+\\
+\textbf{\Large -} Les modèles continus sont souvent plus simples  à  formuler car ils utilisent des équations différentielles  ;\\
+\\
+\textbf{\Large -} Les modèles d'équations peuvent être résolus rapidement a l'aide des téchniques numériques efficaces telles que dans le cadre des équations différentielles : les méthodes de runge khutta . et dans le cadre des équations aux dérivées partielles: les méthodes des differences finies;\\
+\\
+\textbf{\Large -} Elles peuvent être utilisée pour modéliser des systèmes continus tels que des phénomènes physiques ou des processus chimiques qui varient de manière continue en fonction du temps .
+\\
+\subsubsection*{Les inconvénients}
+ Malheureusement ces modèles presentent certains inconvénients : \\
+ \\
+ \textbf{\Large -} Ils peuvent perdre des informations importantes sur les comportements par rapport à l'echelle microscopique (cette approche devient imprécise si de plus petite groupes d'individus sont étudiés);\\
+ \\
+\textbf{\Large -} Ces modèles peuvent etre couteux en temps de calculs pour de grandes simulations en particulier pour les EDP, lorsque les conditions aux limites sont complexes ou que la forme géometrique est compliquée ;\\
+\\
+\textbf{\Large -} Ils peuvent ne pas être adaptés pour modéliser des systèmes qui présentent des changements brusques ou des événements discrets tels que les processus de production.\\
+
+\subsection{Modélisations à base d'agents}
+Les modèles à base d'agents (comportement microscopique) sont des modèles discrets qui reposent sur la spécification de règles de comportement pour chaque agent dans le système. Par conséquent, ils ne sont généralement pas définis par une équation unique, mais plutôt par un ensemble de règles et de paramètres qui décrivent comment les agents interagissent entre eux et avec leur environnement.
+Ils sont couramment utilisés pour les systèmes avec un petit nombre d'individus qui suivent des règles comportementales non triviales, Par exemple, décrivons une équation qui étudie les comportements de proies-prédateur ( herbe-mouton et mouton-Renard) en fixant comme paramètres l'effectif initiale de chacune, leur capacités et le taux de reproduction. ces équations decrivent l'évolution à chaque pas de temps  .\\
+Par conséquent, nous supposons un nombre fini N
+d'agents numérotés de 1 à N. En général N peut dépendre du temps, compte tenu de la naissance 
+ou du décès des agents. On définit l'état courant d'un agent par sa variable d'état interne $ y_i(t)$, i = 1,...,N, qui peut décrire sa position, sa vitesse et sa mémoire interne. C'est cet état interne et son 
+évolution temporelle qui décrit les règles d'un agent. Puisque ces agents représentent des individus différents, nous supposons que les autres agents n'ont généralement aucun moyen d'accéder à 
+toutes les variables d'état internes. Afin de permettre la communication entre les agents, nous 
+définissons un ensemble d'états externes $w_i(t)$, qui sont observables par d'autres agents. Les états observables $ w_i(t) $ de chaque agent sont en principe disponibles pour tout autre agent, ce qui est assuré en créant l'ensemble des états externes $\mathcal{H}$ . Le modèle général basé sur les agents suivant 
+ces définitions prend alors la forme :\\
+
+\displaystyle{\begin{System*}
+    y_i(t+\Delta t) = f_i(y_i(t),t,\Delta t,\mathcal{H} ) \\
+    \\
+    w_i(t) = g_i(y_i(t)) \\
+    \\
+    \mathcal{H} = \{w_1,....,w_N\} 
+       \end{System*}}\\
+\\
+
+\subsubsection*{Les avantages }
+
+Les avantages d'un modèle discret à base d'agent sont les suivants :\\
+\\
+\textbf{\Large -} Les modèles à base d'agents peuvent être facilement adaptés pour modéliser des systèmes complexes avec une grande variété d'entités et de règles d'interaction. \\
+\\
+\textbf{\Large -} Les modèles à base d'agents peuvent être utilisés pour modéliser des systèmes complexes de manière très réaliste, en tenant compte des comportements individuels et des interactions entre les entités.\\
+\\
+\textbf{\Large -} Les modèles à base d'agents peuvent être utilisés pour modéliser des systèmes évolutifs dans lesquels les agents peuvent évoluer et s'adapter à leur environnement.\\
+
+
+
+
+\subsubsection*{Les inconvénients}
+Cependant, il existe également des inconvénients à utiliser un modèle discret à base d'agent :
+
+\textbf{\Large -} Les modèles à base d'agents peuvent devenir très complexes, en particulier lorsqu'ils sont utilisés pour modéliser des systèmes à grande échelle. Cela peut rendre la conception et l'implémentation du modèle plus difficiles.
+
+\textbf{\Large -} Les modèles à base d'agents nécessitent souvent une calibration minutieuse pour garantir que les agents se comportent de manière réaliste et que les résultats de la simulation sont cohérents avec les données empiriques.
+
+\textbf{\Large -} La modélisation à base d'agents peut être coûteuse en termes de ressources de calcul, de temps et de main-d'œuvre nécessaires pour développer et calibrer le modèle.
+
+\subsection{Comparaison entre le système continus Vs le modèle a base d'agents}
+
+\begin{tabular}{|l|c|r|}
+  \hline
+   & Modèlisation continus & Modelisation a base d'agents \\
+  \hline
+  Efficace à l'échelle macroscopique & Oui & Non \\
+  \hline
+  Efficace à l'échelle microscopique & Non & Oui \\
+  \hline
+  Complexité de la description en terme de variables & Non & Oui
+  \\
+  \hline
+  Etude qualilatif (point d'equilibre..etc) & Oui & Non
+  \\
+  \hline
+\end{tabular}
+
+\section{Cadre théorique d'un modèle hybride}
+Par conséquent, aucune des deux approches de modélisation (microscopique et macroscopique)
+n'est meilleure que l'autre, chacune a des avantages et des inconvénients. Cependant, l'approche à base d'équations
+différentielles offre un cadre d'étude formelle, qui permet d'établir des propriétés qualitatives des trajectoires. \\
+Par la suite, nous étudions une classe de problèmes hybrides, construits pour modéliser les
+caractéristiques complexes des problèmes de dynamique des populations, dans lesquels les comportements individuels
+microscopiques et la dynamique collective macroscopique sont étroitement imbriqués .\\
+\subsection{Construction d'une classe de modèles hybrides abstraits}
+
+Considérons une population d'individus et supposons que cette population est soumise à un processus d'évolution
+complexe qui ne peut être décrit à une seule échelle. Ainsi, nous construisons un modèle hybride en couplant un
+système d'équations différentielles ordinaires et un processus discret, qui peut être dérivé d'un modèle à base d'agents.\\
+\\
+Tout d'abord, nous allons supposer que la population peut être divisée en plusieurs groupes disjoints 
+$x_1......x_n $ avec $n\geq 1$ et introduisons la notation X = ($x_1, . . . , x_n$) . Ensuite, on considère une suite discrète de temps : \\
+$t_0 \leq t_1 \leq ......\leq t_s \leq t_{s+1} \leq ....$ qui tend vers l'infini.\\
+On considère le problème hybride abstrait suivant: \\
+\\
+\displaystyle{\begin{System*}
+      X(t_0) = X_0 , \enspace \lambda_0 \in J & (1)\\
+    \\
+     \dot{X}(t) = F(X(t),\lambda_s),\enspace  t_s < t \leq t_{s+1} & (2)  \\
+    \\
+    \lambda_{s+1} = G(X(t_{s+1}),\lambda_s) & (3)
+          \end{System*}}\\
+\\
+
+pour $ s \geq 0$ , F est une fonction définie dans E × J a valeurs dans $\mathbb{R}^n$, où E est un sous-ensemble ouvert
+de $\mathbb{R}^n$ et J est un sous-ensemble ouvert
+de $\mathbb{R}^d$ .
+ G est une fonction définie dans E ×J à valeurs dans J. la ligne (1) dans le système ci dessus détermine la condition initiale ($X_0,\lambda_0$) $\in$  E × J, la ligne (2) est
+une équation différentielle ordinaire qui détermine la partie macroscopique du problème hybride, tandis que la ligne (3) est une application discrète qui détermine la partie microscopique du problème hybride.\\
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=300px]{IMG_0062.jpg}  
+    \caption{Chronologie du modèle hybride}
+\end{figure}\\
+À t=$t_0$, la condition initiale (CI) est (X_0,$\lambda_0$) sur E $\times$ J. Sur chaque intervalle $[t_s,t_{s+1}]$,la partie macroscopique X(t) est déterminée par la résolution d'une équation différentielle de CI. $X(t_s)$,la valeur obtenue en resolvant L'EDO avec $\lambda_{s-1}$. À chaque pas du temps $t=t_s$,la partie microscopique ($\lambda_s$) résulte d'un comportement discret qui est dérivé d'un modèle à base d'agents. \\
+\\
+\\
+Dans la suite, nous allons voir que ce problème est bien posé c'est à dire  qu'il existe une unique solution. Tout d'abord nous allons definir une solution globale d'un problème hybride.
+
+\textbf{Définition}. Pour tout ($X_0, \lambda_0) \in$ E × J, une solution globale du problème hybride  est un couple noté
+$ (X(t,X_0),(\lambda_s)_{s\geq0}) $ où X(t, $X_0$) est une fonction de t définie et différentiable sur [$t_0, +$\infty$[, telle que
+X($t_0, X_0) = X_0$ et vérifiant (2) sur ($t_s, t_{s+1}]$ pour tout $ s \geq 0, 
+ (\lambda_s)_{s\geq0}$ est une suite de paramètres dans J
+vérifiant (3) pour tout $s\geq0$.
+
+\subsection{ Le modèle hybride est bien posé }
+Afin d'établir le caractère bien posé du modèle hybride, nous considérons les trois hypothèses 
+suivantes :\\
+\\
+\textbf{Hypothèse (H1)}: La fonction F impliquée dans la partie macroscopique (2) du problème hybride 
+est de classe $\mathcal{C}^1$(E×J).\\
+\\
+\textbf{Hypothèse (H2)}: Il existe un ensemble compact K $\subset$ E tel que, pour tout ($X_0,\lambda_0) \in$ K×J, chaque solution locale X(t,$X_0$) de problème de Cauchy 
+ $X(t_0)=X_0, \enspace \dot{X}(t)= F(X(t),\lambda_0)$\\
+definie sur [$t_0,t_0+T$] avec $ T > 0 $ satisfait 
+       $ X(t,X_0) \in$ K  pour tout t $\in [t_0,t_0+T]$\\
+Autrement dit, la solution  $ X(t,X_0)$ est bornée.\\
+\textbf{Remarque :} l'ensemble compact K ne depend pas de la condition initiale ($X_0,\lambda_0$) .\\
+\\
+\textbf{Hypothèse (H3)}: La fonction G impliquée dans la partie microscopique (3) du problème hybride  est de classe $\mathcal{C}^0$(E×J).\\
+\\
+Notre premier théorème établit l'existence et l'unicité des solutions globales au problème hybride .\\
+\\
+\textbf{Théorème 1}. Soit les hypothèses (H1) et (H2) . Alors pour tout ($X_0, \lambda_0) \in$ K×J, le problème hybride admet une unique solution globale $X(t,X_0,\lambda_0)$ definie sur [$t_0, +\infty$[ au sens de la definition 1.\\
+\\
+\textbf{Preuve}. Afin de prouver le théorème, nous construisons une solution au problème hybride  successivement sur chaque intervalle de temps $[t_s,t_{s+1}]$, avec $s \geq 0$. \\
+Soit ($X_0, \lambda_0) \in$  E × J. On considère d'abord le problème de Cauchy sur l'intervalle de temps [$t_0,+\infty$[ : \\
+{$X(t_0) = X_0, \enspace \dot{X}(t) = F(X(t), \lambda_0)$} .\\
+D'après l'hypothèse (H1), il découle du théorème fondamental d'existence et d'unicité des équations différentielles ordinaires,  que le problème de Cauchy (1)-(2) admet 
+une unique solution locale $\tilde{X}(t,X_0)$ défini sur [$t_0, t_0 + T$]  avec $T > 0$. De plus, l'hypothèse (H2) garantit que cette solution est globale, Ainsi, nous définissons une unique solution du problème hybride  
+sur $[t_0, t_1]$ en posant $X(t, X_0,\lambda_0) = \tilde{X}(t, X_0),\enspace t_0 < t \leq t_1 , \enspace X_1 = X(t_1 , X_0, \lambda_0)$ et $\lambda_1 = G (X_1, \lambda_0 )$.\\
+\\
+Ensuite, en supposant que $X(t, X_0,\lambda_0)$ a été défini sur $[t_0, t_s]$ avec $s \geq 1$, on pose $X_s = X(t_s, X_0, \lambda_0)$, $\lambda_s = 
+G(X_s, \lambda_{s-1})$ et on considère la Problème de Cauchy sur l'intervalle de temps $[t_s, +\infty[$ :\\
+\\
+X(t_s) = X_s,\enspace  \dot{X}(t) = F (X(t),\lambda_s). \\
+
+En répétant les arguments ci-dessus, il existe une unique solution au problème hybride  sur 
+$[t_0, t_{s+1}]$, pour tout $ s\geq 1$. De cette façon, nous avons construit une unique solution globale au problème hybride  au sens de la définition 1.\\ $\square$
+\\
+\textbf{Théorème 2}.Soit les hypothèses (H1), (H2)et (H3) . Alors chaque solution globale $X(t,X_0,\lambda_0$) du problème
+hybride est continue en ($X_0,\lambda_0$), uniformément sur chaque intervalle en temps fini $[t_0, t_0 + T]$ avec $T > 0$, c'est à dire pour chaque $T > 0$ et pour tout $\epsilon > 0$, il existe $\eta > 0$ tel que : \\
+\begin{equation*}
+    \left\Vert\ X(t,X_0+h,\lambda_0+k)-X(t,X_0, \lambda_0)\right\Vert_{\mathbb{R}^n}  < \epsilon 
+\enspace pour \enspace tout \enspace t \in [t_0,t_0+T]\enspace et \enspace \left\Vert\(h,k) \right\Vert_{\mathbb{R}^n  \times \mathbb{R}^d } < \eta 
+\end{equation*}
+\\
+\\
+\textbf{Preuve}. Considérons  T > 0 $, (X_0,\lambda_0) \in $  K × J  et $\epsilon > 0 $. pour tout (h,k) $\in {\mathbb{R}^n}$ × ${\mathbb{R}^d}$ tel que $( X_0+h,\lambda_0+k) \in $ K × J , on pose $\tilde{X_0}= X_0+h,\enspace \tilde{\lambda_0}= \lambda_0+k $ . Soit $X(t,X_0,\lambda_0)$ et $ X(t,\tilde{X_0},\tilde{\lambda_0})$ des solutions respectives du problème hybride issu de $ X(X_0,\lambda_0)$ et $X(\tilde{X_0},\tilde{\lambda_0})$. par la continuité uniforme on a :\\
+\\
+$\left\Vert\ X(t,\tilde{X_0},\tilde{\lambda_0})-X(t, X_0, \lambda_0)\right\Vert_{\mathbb{R}^n}< \epsilon $ ( car $ X(t,\tilde{X_0},\tilde{\lambda_0})$ et $ X(t, X_0, \lambda_0)$  sont aussi des solutions du probléme de cauchy  (1)-(2)) \\
+pour tout t $\in [t_0,t_1]$ et  $\left\Vert\ (h,k) \right\Vert_{\mathbb{R}^n  \times \mathbb{R}^d }$ $< \eta $ , ce qui signifie : \\
+\\
+$\left\Vert\ \tilde{X_1}  - X_1\right\Vert_{\mathbb{R}^n}  < \epsilon $ , avec $\tilde{X_1} = X(t_1,\tilde{X_0},\tilde{\lambda_0})$ et $ X_1= X(t_1, X_0, \lambda_0)$, pour tout $ \epsilon > 0 $. \\
+\\
+Ensuite en se basant sur (3), soit $ \lambda_1 = G(X_1,\lambda_0) $ et $ \tilde{\lambda_1}= G(\tilde{X_1},\tilde{\lambda_0})$ .\\
+Compte tenu de  l'hypothèse (H3), la fonction G est continue , ce qui implique que pour tout $\xi > 0 $ soit plus petite que  $\epsilon$, on a :\\
+\\
+$\left\Vert\ \tilde{\lambda_1}  - \lambda_1 \right\Vert_{\mathbb{R}^d} < \xi$, pour tout $\lambda \in \mathbb{R}^d $ .
+En repetant par récurences pour tout $ s \geq 1,$ tel que $ t_s \in [0,T]$  et pour tout $\epsilon > 0$ , il existe  $\eta  > 0$ tel que :\\
+$\left\Vert\ X(t,X_0 + h,\lambda_0 + k)-X(t, X_0, \lambda_0)\right\Vert_{\mathbb{R}^n}  < \epsilon $
+\enspace pour tout t $\in [t_0,t_0+T]$ et \enspace $\left\Vert\ (h,k) \right\Vert_{\mathbb{R}^n  \times \mathbb{R}^d }$ $< \eta $ . $\square$ \\
+\\
+
+
+\section{Modèle hybride appliqué à l'épidémiologie}
+Dans cette section, nous allons étudier une application d'un modèle hybride,conçu pour étudier l'évolution de la rougeole, dont la dynamique ne peut être décrite a une seule échelle. La partie macroscopique est déterminée par un modèle SIR compartimental, tandis que la partie microscopique découle d'un modèle à base d'agents.
+\subsection{Modèle SIR}
+Considérons une population d'étudiants touchés par la rougeole. Nous proposons de travailler sur le modèle mathématique déterministe compartimental SIR. \\
+Les hypothèses sont décrites de la manière suivantes : \\
+Lorsqu’une épidémie commence à se développer, une partie de 
+la population est susceptible d’être infectée et on la note 
+(S). Ensuite, la partie de la population qui est déjà infecté, on la 
+notée (I). 
+Au fur et à mesure, parmi les étudiants dans la classe des susceptibles, une proportion de population va être infectée et sera mise dans le 
+compartiment infecté (I). Parmi les étudiants infectés, une proportion 
+de la population décède et va être retirée du  compartiment I.
+Supposons qu'un certain taux d'étudiants  guérisse de la maladie 
+après un certain temps et devienne définitivement immunisé.
+On les introduit dans le compartiment (R). On aura donc une approche de 
+modélisation compartimental de type SIR.
+Mathématiquement, nous allons étudier l'évolution de chaque compartiment des étudiants  par un modèle EDO :\\
+\\
+{\begin{System}
+\dot{S}= \gamma N - \frac{\beta}{N}IS- dS \\
+\\
+\dot{I}=\frac{\beta}{N}IS-(\Gamma+d)I \\
+\\
+\dot{R}= \Gamma I-dR}
+ \end{System}}\\
+\\
+avec N=S+I+R.
+Si N est constante, alors $\frac{dN}{dt}$=0, donc \\
+\begin{center}
+$\frac{dN}{dt}$=0 $\Longleftrightarrow (\gamma-d)N=0$    
+\end{center} \\
+Comme N>0, d=$\gamma$.
+\subsubsection{Existence et unicité}
+On definit la fonction : \\
+\\
+\begin{array}{rcl}
+F:\mathbb{R}^3 \times \mathbb{R}^+ &\to& \mathbb{R}^3\\
+(X,t) &\mapsto&\
+\left[
+\begin{array}{c}
+\gamma N - \frac{\beta}{N}IS- dS \\
+\\
+\frac{\beta}{N}IS-(\Gamma+d)I \\ 
+\\
+\Gamma I-dR
+\end{array}
+\right]
+\
+\end{array} \\
+
+avec $ X=[S,I,R] \in \mathbb{R}^3 $ et $ t \in \mathbb{R}^+ $ \\
+
+F est bien définie, continue et de classe $ \mathcal{C}^1 $ sur $\mathbb{R}^3 \times \mathbb{R}^+ $ donc localement lipschitzienne car chaque fonction associée a cet vecteur F l'est aussi. On en déduit que le vecteur $(X,t) &\mapsto& F(X,t)$ satisfait le théorème de Cauchy Lipschitz muni de la condition initiale $ (X_0,t_0)$, ainsi il existe une unique solution locale. De plus, si nous supposons qu'il existe un compact K tel que la solution appartient au compact K, alors le problème (2) admet  une unique solution globale.\\
+
+\subsubsection{Etude des points d'équilibre}
+
+\displaystyle\begin{equation*}
+    {F(X,t)=0 \Longleftrightarrow\begin{System*}
+\gamma N - \frac{\beta}{N}IS- dS =0\\
+\\
+\frac{\beta}{N}IS-(\Gamma+d)I = 0  \\
+\\
+\Gamma I-dR=0}
+\end{System*}\Longleftrightarrow\enspace\begin{System*}
+\gamma N - \frac{\beta}{N}IS- dS =0\\
+\\
+\left(\frac{\beta}{N}S-(\Gamma+d)\right)I = 0  \\
+\\
+\Gamma I-dR=0}
+ \end{System*}
+\end{equation*}
+\begin{equation*}
+    \enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\enspace\Longrightarrow 
+ \enspace\begin{System*}
+S = \frac{-\gamma N}{-\frac{\beta}{N}I-d}\\
+
+I = 0 \enspace ou \enspace S=\frac{(\Gamma+d)N}{\beta}\\
+R=\frac{\Gamma}{d}I
+ \end{System*}
+\end{equation*}
+ Donc nous avons 2 possiblités de points d'équilibre  qu'on  note : \\ 
+ \\ W1= $ \displaystyle{\left(N,0,0\right)} $ et W2=$ \displaystyle{\left(\frac{(\Gamma+d)N}{\beta},\frac{\gamma N}{\Gamma+d}-\frac{d N}{\beta},\frac{\Gamma \gamma N}{d(\Gamma+d)}-\frac{\Gamma N}{\beta}\right)}$ \\
+ \\
+ Pour étudier la stabilité de ces points d'equilibre, nous allons calculer la matrice Jacobienne telle que :\\
+ 
+ $J_X$= 
+\begin{matrice}
+\frac{\partial}{\partial S}\dot{S} & \frac{\partial}{\partial I}\dot{S} & \frac{\partial}{\partial R}\dot{S} \\
+\\
+ \frac{\partial}{\partial S}\dot{I} &  \frac{\partial}{\partial I}\dot{I} &  \frac{\partial}{\partial R}\dot{I}\\ 
+ \\
+ \frac{\partial}{\partial S}\dot{R} & \frac{\partial}{\partial I}\dot{R} & \frac{\partial}{\partial R}\dot{R}
+\end{matrice} = 
+\begin{matrice}
+-\frac{\beta}{N}I-d & -\frac{\beta}{N}S & 0 \\
+\\
+\frac{\beta}{N}I & \frac{\beta}{N}S-(\Gamma+d) &  0\\ 
+ \\
+ 0 & \Gamma & -d
+\end{matrice}\\
+\\
+\\
+Étudions la Stabilité au point $W_1$:\\
+\\
+ $J_{W_1}$=
+ \begin{matrice}
+-d & -\beta & 0 \\
+\\
+0 & \beta-(\Gamma+d) &  0\\ 
+ \\
+ 0 & \Gamma & -d
+\end{matrice}\\
+\\
+Ensuite calculons le polynôme caractéristique :\\
+\\
+Det(J_{W_1}-\lambda I_3)=Det( \begin{matrice}
+(-d-\lambda) & -\beta & 0 \\
+\\
+0 & (\beta-(\Gamma+d)-\lambda) &  0\\ 
+ \\
+ 0 & \Gamma & (-d-\lambda)
+\end{matrice})= (d+\lambda)^2(\beta-(\Gamma+d)-\lambda)\\
+\\
+$\lambda_1= -d<0$ (valeur propre double)\\
+\\
+$\lambda_2=\beta-(\Gamma+d)$, on a 2 cas suivants: \\
+\\
+-si $\beta-(\Gamma+d)<0$, alors $\beta< (\Gamma+d)$, d'où le point $W_1$ est stable.\\
+-si $\beta-(\Gamma+d)>0$, alors  $\beta> (\Gamma+d)$, d'où le point $W_1$ est instable.\\
+\\
+Étude de la stabilité au point $W_2$:\\
+\\
+$J_{W_2}$=
+\begin{matrice}
+-\frac{\beta\gamma}{\Gamma+d} & -(\Gamma+d)& 0 \\
+\\
+\frac{\beta\gamma}{\Gamma+d}-d & 0 &  0\\ 
+ \\
+ 0 & \Gamma & -d
+\end{matrice}\\
+\\
+Soit le polynome caracteristique tel que:\\
+\\
+Det(J_{W_2}-\lambda I_3)=Det(\begin{matrice}
+(-\frac{\beta\gamma}{\Gamma+d}-\lambda) & -(\Gamma+d)& 0 \\
+\\
+\frac{\beta\gamma}{\Gamma+d}-d & -\lambda &  0\\ 
+ \\
+ 0 & \Gamma & (-d-\lambda)
+\end{matrice})=-$(d+\lambda)(\lambda^2+\frac{\beta\gamma}{\Gamma +d}\lambda+\beta\gamma-d(\Gamma +d))$\\
+\\
+$\lambda_1=-d<0$\\
+\\
+$\lambda^2+\frac{\beta\gamma}{\Gamma +d}\lambda+\beta\gamma-d(\Gamma +d)$=0
+Soit le polynôme du second degre tel que:\\
+\\
+$\Delta= (\frac{\beta\gamma}{\Gamma +d})^2-4(\beta\gamma-d(\Gamma +d))$\\
+\\
+-Si $\Delta <0$  alors $\mathbb{R}(\lambda)<0$, le point $W_2$ est stable.\\
+-Si $\Delta = 0, \lambda = -\frac{\beta\gamma}{2(\Gamma +d)}<0$ ( Solution double), le point $W_2$ est stable. \\
+-Si $\Delta >0$ :\\
+\\
+$\lambda_1=\frac{-\frac{\beta\gamma}{\Gamma +d}-\sqrt{(\frac{\beta\gamma}{\Gamma +d})^2-4(\beta\gamma-d(\Gamma +d))}}{2}\leq 0$\\
+\\
+Si $\lambda_2=\frac{-\frac{\beta\gamma}{\Gamma +d}+\sqrt{(\frac{\beta\gamma}{\Gamma +d})^2-4(\beta\gamma-d(\Gamma +d))}}{2}\leq 0$ ssi $\beta \geq \frac{d}{\gamma}(\Gamma +d)$, alors le point $W_2$ est stable.\\
+\\
+Sinon, il est instable.
+\subsubsection*{Premières simulations}
+Prenons par exemple :\\
+\\
+ $\gamma= \frac{1}{365}$ : taux d'entrée des étudiants dans la population . \\
+ \\
+d=$\gamma$: taux de mortalité. \\
+\\
+N=1000 : population totale des étudiants .\\
+\\
+$\Gamma$=$\frac{1}{50}$ : taux de guérison après un certain temps .\\
+\\
+$\beta$: taux de transmission
+\begin{flushleft}
+avec \beta =\begin{System*}
+\text{\widehat{\beta}\text{(1+c)}: durant\enspace la \enspace p\'eriode \enspace scolaire }\\
+\text{\widehat{\beta}\frac{1}{1+c}: hors \enspace p\'eriode \enspace scolaire
+\end{System*}
+\end{flushleft}
+\\
+où $\widehat{\beta}$=9.336 est le taux de transmission de base pour les étudiants et $c$= 0.8 est le controle de changement du taux de transmission.\\
+\subsubsection*{Etude des points d'équilibre}
+les points d'équilibres du problème (2) sont :\\
+\\
+\displaystyle\begin{equation*}
+    {F(X,t)=0 \Longleftrightarrow\begin{System*}
+\frac{1000}{365} - \frac{\beta}{1000}IS- \frac{1}{365}S =0\\
+\\
+\frac{\beta}{1000}IS-\frac{415}{18250}I = 0  \\
+\\
+\frac{1}{50} I-\frac{1}{365}R=0}
+\end{System*}\Longleftrightarrow\enspace\begin{System*}
+\frac{1000}{365} - \frac{\beta}{1000}IS- \frac{1}{365}S=0\\
+\\
+(\frac{\beta}{1000}S-\frac{415}{18250})I = 0  \\
+\\
+\frac{1}{50} I-\frac{1}{365}R=0}
+ \end{System*}
+\end{equation*}
+\displaystyle\begin{equation*}
+\Longrightarrow 
+ \enspace\begin{System*}
+S = \frac{-1000}{(-\frac{365\beta}{1000}I-1)}\\
+I = 0 \enspace ou \enspace S= \frac{415000}{18250 \beta}\\
+R=\frac{73}{10}I}
+ \end{System*}}
+\end{equation*}
+ Alors le points d'equilibre sont : \\ 
+ \\ W1= $ \displaystyle{\left(1000,0,0\right)} $ et W2=$ \displaystyle{\left( \frac{415000}{18250\beta},\frac{18250000}{151475}-\frac{1000}{365\beta},\frac{133225000}{151475}-\frac{20}{\beta}\right)}$ \\
+ \\
+ \textbf{Remarque:} le point d'équilibre $W_1$ est appelée point d'équilibre trivial, il correspond a la situation ou toutes les populations sont saines (susceptible),personne n'est infectée ou immunisée.Cela signifie que les trois populations S, I et R sont : S=N(effectif totale de la population),I=0 et R=0.
+ Le point d'équilibre $W_2$ est appelée point d'équilibre endémique c'est a dire il y a des répartitions entre les trois populations S,I et R. Toute répartition dépend de taux de transmission $\beta$. \\
+ \\
+\textbf{Étude de stabilité en point $W_1$} \\
+\\
+On appliquons la matrice Jacobienne associé précédemment :\\
+
+ $ J_{W_1}$=
+ \begin{matrice}
+-\frac{1}{365} & -\beta & 0 \\
+\\
+ 0 &  \beta-\frac{415}{18250} & 0 \\ 
+ \\
+ 0 & \frac{1}{50} & -\frac{1}{365}
+ \end{matrice}
+ \\
+ \\
+ Calculons le polynôme caractéristique de chacune de ces matrices\\
+ \\
+\underline{\textbf{$1^{er}$ cas:}} si $\beta=\hat{\beta}(1+c)$ dans la p\'eriode scolaire\\
+ \\
+ Det($ J_{W_1}-\lambda I_3$)=
+ Det(\begin{matrice}
+-\frac{1}{365}-\lambda & -\hat{\beta}(1+c) & 0 \\
+\\
+ 0 &  \hat{\beta}(1+c)-\frac{415}{18250}-\lambda & 0 \\ 
+ \\
+ 0 & \frac{1}{50} & -\frac{1}{365}-\lambda
+ \end{matrice}
+ )=$(-\frac{1}{365}-\lambda)^2(\hat{\beta}(1+c)-\frac{415}{18250}-\lambda)$\\
+ \\
+ \\
+ Donc $\lambda_1=-\frac{1}{365} < 0$, racine double\\
+ $\lambda_2=\hat{\beta}(1+c)-\frac{415}{18250}=9.336(1+0.8)-\frac{415}{18250}=16.78 > 0$\\
+ Comme $\lambda_1<0$ et $\lambda_2>0$, Alors le point $W_1$ est instable.\\
+ \\
+\underline{\textbf{$2^{eme}$ cas :}}  si $\beta=\hat{\beta}\frac{1}{1+c}$ dans le hors p\'eriode scolaire\\
+ \\
+ Det($ J_{W_1}-\lambda I_3$)=
+ Det(\begin{matrice}
+-\frac{1}{365}-\lambda & -\hat{\beta}\frac{1}{1+c} & 0 \\
+\\
+ 0 &  \hat{\beta}\frac{1}{1+c}-\frac{415}{18250}-\lambda & 0 \\ 
+ \\
+ 0 & \frac{1}{50} & -\frac{1}{365}-\lambda
+ \end{matrice}
+ )=$(-\frac{1}{365}-\lambda)^2(\hat{\beta}\frac{1}{1+c}-\frac{415}{18250}-\lambda)$\\
+ \\
+ \\
+ Donc $\lambda_1=-\frac{1}{365} < 0$, racine double\\
+ $\lambda_2=\hat{\beta}\frac{1}{1+c}-\frac{415}{18250}=9.336\frac{1}{1+0.8}-\frac{415}{18250}=5.16 > 0$\\
+ Comme $\lambda_1<0$ et $\lambda_2>0$, Alors le point $W_1$ est instable.\\
+ \\
+ \textbf{Étude de stabilité en point $W_2$} \\
+ \\
+  $ J_{W_2}$ =
+ \begin{matrice}
+-\frac{18250 \beta}{151475}} & -\frac{415}{18250} & 0 \\
+\\
+ (\frac{18250 \beta}{151475}-\frac{1}{365}) & 0 & 0 \\ 
+ \\
+ 0 & \frac{1}{50} & -\frac{1}{365}
+ \end{matrice}\\
+ \\
+ \\
+  Det($ J_{W_2}-\lambda I_3$)=
+ Det(\displaystyle\begin{equation*}
+     \begin{matrice}
+(-\frac{18250 \beta}{151475}-\lambda) & -\frac{415}{18250} & 0 \\
+\\
+ (\frac{18250 \beta}{151475}-\frac{1}{365}) & -\lambda & 0 \\ 
+ \\
+ 0 & \frac{1}{50} & (-\frac{1}{365}-\lambda)
+ \end{matrice})
+ \end{equation*}\\
+ \\
+ \\
+Det($ J_{W_2}-\lambda I_3$)=\displaystyle\begin{equation*}
+     -(\frac{1}{365}+\lambda)(\lambda^2+\frac{18250 \beta}{151475}\lambda+\frac{415 \beta}{151475}-\frac{415}{6661250})
+ \end{equation*}
+
+\underline{\textbf{$1^{er}$ cas:}} si $\beta=\hat{\beta}(1+c)$=16.80 durant le période scolaire:\\
+ \\
+$ \lambda_1=-\frac{1}{365}< 0$\\
+\\
+soit le polynôme du second degré:\\
+\\
+\displaystyle\begin{equation*}
+    \lambda^2+\frac{18250\times16.8}{151475}\lambda+\frac{415\times(16.8)}{151475}-\frac{415}{6661250}
+\end{equation*} & avec $\Delta=3.91> 0$, alors il admet \\ 
+\\deux solutions telles que :\\
+\\
+\displaystyle\begin{equation*}
+    \lambda= \frac{-b\pm \sqrt{\Delta}}{2a} = \frac{-2.024\pm 1.978}{2}
+\end{equation*}\\
+\\
+Comme $\lambda_1< 0$ et $\lambda_2< 0$, Alors on en deduit que le point $W_2$ est stable.\\
+\\
+\underline{\textbf{$2^{ème}$ cas:}} si $\beta=\hat{\beta}\frac{1}{(1+c)}$=5.18 durant hors période scolaire:\\
+ \\
+Nous avons P($\lambda$)=$-(\frac{1}{365}+\lambda)(\lambda^2+0.624\lambda+0.01)$\\
+\\
+Avec \displaystyle\begin{equation*}
+    \lambda_1=-\frac{1}{365}< 0
+\end{equation*} et soit le polynôme du seconde degré tel que:\\ 
+\\
+$\lambda^2+0.624\lambda+0.01$ & avec $\Delta=0.333 > 0 $, alors il admet deux solutions :\\
+\\
+\displaystyle\begin{equation*}
+    \lambda= \frac{-b\pm \sqrt{\Delta}}{2a} = \frac{-0.624\pm 0.1}{2}
+\end{equation*}. Comme $\lambda_1< 0$ et $\lambda_2< 0$, alors on en déduit que $W_2$ est stable.\\
+\\
+\begin{figure}
+    \centering
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[width=200px]{PPS.png}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[width=200px]{pphs.png}}
+    \end{subfigure}
+    \caption{Portrait de phase des différentes périodes scolaires}
+\end{figure}
+
+Dans les graphiques ci-dessus, nous avons des portraits de phase durant le période scolaire et hors période scolaire entre le proportion de la population susceptible et infectée. Dans le portrait de phase du modèle SIR, nous représentons graphiquement la dynamique du système en fonction de seulement deux variables : le nombre de personnes susceptibles (S) et le nombre de personnes infectées (I). Le troisième compartiment, celui des personnes immunisés (R), n'est pas représenté explicitement dans le portrait de phase, car son évolution est déterminée par S et I (R=N-S-I). Par conséquent, la population immunisée augmente avec le nombre de personnes qui guérissent de l'infection et deviennent immunisées,  en incluant également les personnes décédées. Cette évolution est implicitement prise en compte dans l'équation pour la population immunisée R.Ainsi, dans le modèle SIR, le processus de guérison est indirectement pris en compte dans l'évolution du compartiment immunisée R. Cela signifie que nous n'avons pas besoin de représenter explicitement les personnes guéries dans le portrait de phase.\\
+\\
+\textbf{Interprétation Graphique:} Dans le deux portraits de phase ci dessus, on voit très bien que le point $W_1$ est instable car aucune trajectoire ne converge vers cet point car c'est un point trivial. Entre 0 et 1000 personnes susceptibles, toute trajectoire converge vers le point $W_2$ ce qui signifie qu'il y a peu de infectées et une légère population immunisée( y compris de décédées ).En effet, ce qui différencie les deux portrait de phase est que il y a moins de susceptibles et peu d'augmentation des infectées durant le période scolaire.  \\
+\subsection{Simulations Numériques}
+Dans cette section,nous allons explorer numériquement la dynamique du modèle SIR, afin de montrer comment le taux de transmission $\beta$ peut influencer la dynamique de l'épidémie et dans quelle mesure peut être responsable de l'épidémie.le problème hybride a été implémenté avec le langage python, en utilisant la bibliothèque matplotlib.\\
+\\
+\textbf{Tableau 1:} Valeurs de paramètres constants et conditions initiales pour le modèle SIR\\
+\renewcommand{\arraystretch}{1.5} % Augmente l'espace entre les lignes du tableau
+\begin{tabular}{|c|c|c|}
+  \hline
+  \textbf{Paramètre} & \textbf{Description}  & \textbf{Valeur}\\
+  \hline
+  \gamma & Taux d'entrée des étudiants dans la population & $\frac{1}{365}$\\
+  
+  d & Taux de mortalité & $\frac{1}{365}$\\ 
+  
+  N & Effectifs totale des étudiants & 1000\\
+  
+  \Gamma & Taux de guérison & $\frac{1}{50}$\\
+  \hline
+\end{tabular}\\
+\\
+\renewcommand{\arraystretch}{1.5} % Augmente l'espace entre les lignes du tableau
+\begin{tabular}{|c|c|c|}
+  \hline
+  Catégories d'individus & Valeur de la condition initiale    \\
+  \hline
+  Susceptible & 999  \\
+  
+  Infectée & 1  \\ 
+  
+  Rétabli & 0  \\
+  \hline
+\end{tabular}\\
+\beta =\begin{System*}
+\text{\widehat{\beta}\text{(1+c)}: durant\enspace la \enspace p\'eriode \enspace scolaire }\\
+\text{\widehat{\beta}\frac{1}{1+c}: hors \enspace p\'eriode \enspace scolaire
+\end{System*}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=300px]{SIR (1).png}
+    \caption{Représentation graphique d'un modèle SIR avec période scolaires et hors scolaires}
+\end{figure}
+\\
+\textbf{Interprétation Graphique:}Au début de la simulation, la grande majorité de la population (999 personnes) est susceptible d'être infectée, avec seulement une personne infectée. Pendant la période scolaire, où le taux de transmission β est de 16.8, la transmission de l'infection est plus intense. Le nombre de personnes infectées augmente plus rapidement pendant cette période en raison du taux de transmission plus élevé. Le taux de guérison γ de 1/50 indique que les personnes infectées guérissent et deviennent récupérées avec le temps. La courbe représentant le nombre de personnes récupérées continue de croître progressivement. Comme les conditions initiales incluent une seule personne infectée, la courbe des personnes infectées atteindra son maximum et commencera à diminuer par la suite.La courbe des personnes susceptibles diminue progressivement à mesure que certaines personnes deviennent infectées, tandis que la courbe des personnes récupérées augmente au fil du temps. Pendant la période hors scolaire (t > 153 et t < 245), où le taux de transmission β est de 5.2, la diminution de l'infection se poursuit. Le nombre de personnes susceptibles augmente progressivement. Cependant, lorsque t > 245 pendant la période scolaire, où le taux de transmission β revient à 16.8, la propagation de l'infection s'intensifie. Le nombre de personnes infectées augmente progressivement.\\
+\newpage
+\textbf{Tableau 2:} Valeurs de paramètre $\beta_i$, pour i=1,..,4, du modèle SIR\\
+\renewcommand{\arraystretch}{1.5} % Augmente l'espace entre les lignes du tableau
+\begin{tabular}{|c|c|c|}
+  \hline
+  Saison & temps(jours)  & Taux de transmission($\beta_i$)\\
+  \hline
+  Hiver & [0,35] & \beta_1=5.2\\
+  \hline
+  Printemps & [35,155] & $\beta_2$=16.8\\ 
+  \hline
+  Été & [155,225] & $\beta_3$=5.2\\
+  \hline
+  Automne & [225,365] & $\beta_4$=16.8\\
+  \hline
+\end{tabular}\\ 
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=300px]{SISSS.png}
+    \caption{Représentation graphique d'un modèle SIR avec taux de transmission saisonier}
+\end{figure}\\
+\textbf{Interprétation Graphique:}Au début de la simulation, la grande majorité de la population (999 personnes) est susceptible d'être infectée, avec seulement une personne infectée. Pendant la période hivernale et estivale, le taux de transmission β est de 5.2, ce qui indique une propagation plus lente de l'infection pendant ces saisons. Le nombre de personnes infectées augmente progressivement, tandis que le nombre de personnes susceptibles diminue également progressivement. Cependant, pendant les saisons intermédiaires, c'est-à-dire le printemps et l'automne, le taux de transmission β est de 16.8. Cela entraîne une intensification de la propagation de l'infection pendant ces périodes. Le nombre de personnes infectées augmente plus rapidement en raison du taux de transmission plus élevé.
+\newpage
+\part*{Conclusion}
+\addcontentsline{toc}{chapter}{conclusion}
+Dans ce projet, nous avons apporté une généralisation classique à l'étude des systèmes complexes issus de l'épidémiologie et dans d'autres domaines(science sociale,économique,..etc) en construisant une classe abstraite et théorique de modèles hybrides, dans lesquels la dynamique macroscopique d'une population soumise à un problème d'évolution, couplée à la dynamique microscopique des individus en établissant l'existence et l'unicité de solutions pertinentes. Dans notre cas de l'épidémiologie, la dynamique macroscopique a été modélisée par un système 
+d'équations différentielles,décrivant l'évolution de l'ensemble de susceptibles,infectées et rétablies , tandis que la dynamique
+microscopique à été modélisée par un processus à base d'agents, qui peut intégrer les divers comportements individuels notamment le taux de transmission et le taux de guérison.En combinant ces deux approches, nous avons appliqué notre modèle hybride à l'étude de la maladie appelée rougeole, et réalisé des simulations numériques, qui mettent en évidence comment les comportements microscopiques (taux de transmission) peuvent avoir une influence importante sur le comportement macroscopique de l'épidémie.En conclusion, l'étude d'un tel problème complexes par le modèle hybride nous donne une efficacité et aussi un succès pour l'objectif de travail de cette problème. Nous visons au plus tard, une amélioration importante dans le cadre du modèle hybride en fixant plusieurs paramètres et de faire des variations par des équations différentielles a l'instant t contrairement a notre modèle d'épidémiologie qui a été fixé par une seule paramètre. cette type de fixation peuvent nous faciliter a réduire notre travail et d'en déduire une synthèse générale au lieu d'étudier chacune par une seule paramètre. nous envisageons aussi une construction du modèle hybride dans l'espace dimensionnelle notamment les équations de réaction-diffusion et dans d'autres domaine d'application.
+\newpage
+\section*{Annexe}
+\begin{figure}[htbp]
+ \hbox{
+     \includegraphics[width=500px]{SIR1.jpg}
+      }
+\end{figure}
+\newpage
+\begin{figure}[htbp]
+ \hbox{
+     \includegraphics[width=500px]{SIR2.jpg}
+      }
+\end{figure}
+\newpage
+\begin{figure}[htbp]
+ \hbox{
+     \includegraphics[width=500px]{pysir.jpg}
+      }
+\end{figure}
+\newpage
+\begin{figure}[htbp]
+ \hbox{
+     \includegraphics[width=500px]{GG.jpg}
+      }
+\end{figure}
+\newpage
+\section*{Références}
+\addcontentsline{toc}{chapter}{Réferences}
+$\square$ Mark A. Lewis, Philip K. Maini, Sergei V. Petrovskii, Dispersal, Individual Movement and Spatial Ecology, A Mathematical Perspective, Lecture Notes in Mathematics 2071, Mathematical Biosciences Subseries, p129.\\
+\\
+$\square$ Guillaume Cantin, Cristiana J. Silva2, and Arnaud Banos, Mathematical analysis of a hybrid model :
+Impacts of individual behaviors on the spreading of an epidemic, AIMS, 2022, Volume 17, Issue 3 :
+333-357.\\
+\\
+$\square$ Cyrille Bertelle, « modèle Dynamique de la population », support de cours
+Université Le Havre Normandie, 2023
+\end{document}
