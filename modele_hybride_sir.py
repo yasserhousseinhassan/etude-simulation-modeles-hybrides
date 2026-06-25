@@ -29,8 +29,20 @@ Dépendances : numpy, scipy, matplotlib
 ============================================================================
 """
 
+import sys
 import numpy as np
 from scipy.integrate import solve_ivp
+
+# Sortie console en UTF-8 (symboles mathématiques : β, γ, λ, ∞...)
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+# matplotlib optionnel (sauvegarde des figures en PNG)
+try:
+    import matplotlib.pyplot as plt
+    _HAS_PLT = True
+except ImportError:
+    _HAS_PLT = False
 
 
 # ---------------------------------------------------------------------------
@@ -159,6 +171,43 @@ def simuler_continu(S0=0.99, I0=0.01, R0_init=0.0, beta=0.6, gamma=0.2, t_final=
 
 
 # ---------------------------------------------------------------------------
+# Visualisation : dynamique SIR continue vs hybride + évolution de β
+# ---------------------------------------------------------------------------
+def tracer_resultats(fichier="figure_sir_hybride.png", beta0=0.6, gamma=0.2):
+    if not _HAS_PLT:
+        print("  (matplotlib absent : graphique ignoré)")
+        return
+    t, S, I, R = simuler_continu(beta=beta0, gamma=gamma)
+    th, Sh, Ih, Rh, bh = simuler_hybride(beta0=beta0, gamma=gamma)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+
+    # (a) Compartiments SIR : continu (traits pleins) vs hybride (infectés)
+    ax1.plot(t, S, "b-", label="S (continu)")
+    ax1.plot(t, I, "r-", label="I (continu)")
+    ax1.plot(t, R, "g-", label="R (continu)")
+    ax1.plot(th, Ih, "r--", lw=2, label="I (hybride)")
+    ax1.fill_between(th, 0, Ih, color="red", alpha=0.08)
+    ax1.set_title(f"Dynamique SIR — $R_0$ = {beta0/gamma:.1f}")
+    ax1.set_xlabel("Temps (jours)"); ax1.set_ylabel("Proportion de la population")
+    ax1.legend(); ax1.grid(alpha=0.3)
+    ax1.annotate(f"Pic continu = {I.max():.2f}", xy=(t[I.argmax()], I.max()),
+                 xytext=(t[I.argmax()] + 15, I.max()),
+                 arrowprops=dict(arrowstyle="->", color="gray"))
+
+    # (b) Évolution du taux de transmission β (rétroaction comportementale)
+    ax2.step(th, bh, "purple", where="post", lw=2)
+    ax2.axhline(beta0, color="gray", ls=":", label=f"$\\beta_0$ = {beta0}")
+    ax2.set_title("Taux de transmission $\\beta$ piloté par les agents")
+    ax2.set_xlabel("Temps (jours)"); ax2.set_ylabel("$\\beta(t)$")
+    ax2.legend(); ax2.grid(alpha=0.3)
+
+    fig.tight_layout()
+    fig.savefig(fichier, dpi=130)
+    print(f"\n  Figure enregistrée : {fichier}")
+
+
+# ---------------------------------------------------------------------------
 # Démonstration
 # ---------------------------------------------------------------------------
 def _demonstration():
@@ -188,6 +237,8 @@ def _demonstration():
     print(f"    β final après adaptation comportementale = {bh[-1]:.3f}")
     print("\n  => Le couplage microscopique APLATIT la courbe épidémique :")
     print(f"     réduction du pic = {(1 - Ih.max()/I.max())*100:.1f} %")
+
+    tracer_resultats(beta0=beta0, gamma=gamma)
 
 
 if __name__ == "__main__":

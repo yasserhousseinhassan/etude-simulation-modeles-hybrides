@@ -119,7 +119,13 @@ pip install numpy scipy matplotlib
 python modele_hybride_sir.py
 ```
 
-Le script calcule $R_0$, les points d'équilibre, les valeurs propres de la jacobienne (stabilité de $W_1$), puis compare la **simulation continue pure** à la **simulation hybride**, quantifiant l'**aplatissement de la courbe épidémique** induit par l'adaptation comportementale.
+Le script calcule $R_0$, les points d'équilibre, les valeurs propres de la jacobienne (stabilité de $W_1$), puis compare la **simulation continue pure** à la **simulation hybride**, quantifiant l'**aplatissement de la courbe épidémique** induit par l'adaptation comportementale. Une figure est enregistrée sous `figure_sir_hybride.png`.
+
+### 4.5 Visualisation
+
+![Dynamique SIR continue vs hybride](figure_sir_hybride.png)
+
+*À gauche :* les compartiments $S$, $I$, $R$ du modèle continu, et la courbe des infectés du modèle hybride (pointillés). Le couplage comportemental réduit le pic d'environ 47 %. *À droite :* l'évolution en escalier du taux de transmission $\beta$, piloté par la règle microscopique (chute en phase d'alerte, remontée en phase de relâchement).
 
 ---
 
@@ -134,6 +140,7 @@ Le couplage microscopique reproduit qualitativement le phénomène observé lors
 | Fichier | Description |
 |---|---|
 | `modele_hybride_sir.py` | Simulation Python du couplage EDO/agents (SIR hybride). |
+| `figure_sir_hybride.png` | Figure générée : dynamique SIR continue vs hybride + évolution de β. |
 | `main.tex` | Code source LaTeX du mémoire. |
 | `Etude_et_simulation_des_modèles_hybrides__1_.pdf` | Mémoire compilé. |
 | `*.png`, `*.jpg` | Figures de simulation (SIR, diagrammes de phase, etc.). |
